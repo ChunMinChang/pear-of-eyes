@@ -1,0 +1,10 @@
+# Changelog
+
+## 0.1.0
+
+- Review working-tree changes, staged changes, revision pairs, and unified patches with inline comments in VS Code or VSCodium. Saving a new comment keeps its thread open for follow-up replies.
+- Discuss a diff with Codex or Claude Code, group related requests into a review round, or return private feedback to an existing agent terminal.
+- Import GitHub pull requests and Git-backed Phabricator Differential reviews. Select feedback for publication or save it as a pending GitHub review.
+- Open and refresh Git-backed Differential revisions with a matching moz-phab login or an editor token. Pear Review applies the active diff in a temporary Git index, preserving staged and working-tree changes.
+- Enter a missing or rejected GitHub or Phabricator token in a masked editor prompt, including when launching from a terminal. Pear Review retries the operation and saves the accepted token for that host. Cancelling keeps pending feedback available for later.
+- The initial VSIX supports macOS on Apple Silicon.
