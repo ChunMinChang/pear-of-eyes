@@ -7,4 +7,4 @@
 - Import GitHub pull requests and Git-backed Phabricator Differential reviews. Select feedback for publication or save it as a pending GitHub review.
 - Open and refresh Git-backed Differential revisions with a matching moz-phab login or an editor token. Pear of Eyes applies the active diff in a temporary Git index, preserving staged and working-tree changes.
 - Enter a missing or rejected GitHub or Phabricator token in a masked editor prompt, including when launching from a terminal. Pear of Eyes retries the operation and saves the accepted token for that host. Cancelling keeps pending feedback available for later.
-- The initial VSIX supports macOS on Apple Silicon.
+- Built pre-release VSIX packages for macOS and Linux on ARM64 and x64. Verified installation and the review workflow in VS Code and VSCodium on Apple Silicon.

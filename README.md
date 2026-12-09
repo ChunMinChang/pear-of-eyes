@@ -15,9 +15,20 @@ The demos show a sample project in VS Code with scripted agent replies. Watch th
 
 See the [architecture overview](ARCHITECTURE.md) for the engine boundary and code-flow diagrams, and the [project roadmap](ROADMAP.md) for completed work and proposed next steps.
 
-## Install on Apple Silicon
+## Install from a VSIX
 
-The initial package targets macOS on Apple Silicon and requires VS Code 1.96 or later, or a compatible VSCodium build. To install a local build, open **Extensions → … → Install from VSIX** and choose `dist/pear-of-eyes-darwin-arm64.vsix`. Alternatively run `codium --install-extension dist/pear-of-eyes-darwin-arm64.vsix` or use the equivalent `code` command. Open a trusted local Git workspace. The package includes the Rust executable and uses the Git and sqlite3 programs on your PATH. Agent actions use your installed, authenticated `codex` or `claude` CLI.
+Use VS Code 1.96 or later, or a compatible VSCodium build. Choose a VSIX matching the operating system and architecture of your editor.
+
+| Platform | VSIX target |
+| --- | --- |
+| macOS on Apple Silicon | `darwin-arm64` |
+| macOS on Intel | `darwin-x64` |
+| Linux on ARM64 | `linux-arm64` |
+| Linux on x86-64 | `linux-x64` |
+
+A [source build](#build-and-test) creates `dist/pear-of-eyes-<target>.vsix` for the host platform. The 0.1.0 pre-release packages use the filename `pear-of-eyes-0.1.0-<target>.vsix`. All four packages have been checked for the correct native executables. The installed extension has also been tested in VS Code and VSCodium on Apple Silicon.
+
+In the editor, choose **Extensions → … → Install from VSIX** and select your package. From a terminal, use `code --install-extension /path/to/package.vsix` or `codium --install-extension /path/to/package.vsix`. Open a trusted local Git workspace. The extension bundles the Rust engine and launcher and uses Git and sqlite3 from your PATH. Agent actions use your installed, authenticated `codex` or `claude` CLI.
 
 ## Open a review from a live agent session
 
@@ -200,7 +211,7 @@ npm run package
 npm test
 ```
 
-The package command builds TypeScript, compiles the locked Rust dependencies, copies the executable and produces a platform-targeted VSIX in dist. Apple Silicon macOS is the initial supported target. The editor uses the stable VS Code API with a minimum version of 1.96. The versioned JSON-RPC interface travels over a child process's standard streams. Review storage, Git operations, agent adapters and code-host operations live under engine/src.
+The package command compiles TypeScript and the locked Rust dependencies, bundles both native executables and writes a VSIX for the host platform to `dist/`. The editor uses the stable VS Code API with a minimum version of 1.96. The versioned JSON-RPC interface travels over a child process's standard streams. Review storage, Git operations, agent adapters and code-host operations live under engine/src.
 
 ## Verification
 
