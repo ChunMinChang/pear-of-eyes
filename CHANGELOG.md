@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 (pre-release)
+
+- Update the Pear of Eyes extension icon.
+
 ## 0.1.0
 
 - Review working-tree changes, staged changes, revision pairs, and unified patches with inline comments in VS Code or VSCodium. Saving a new comment keeps its thread open for follow-up replies.

@@ -26,7 +26,7 @@ Use VS Code 1.96 or later, or a compatible VSCodium build. Choose a VSIX matchin
 | Linux on ARM64 | `linux-arm64` |
 | Linux on x86-64 | `linux-x64` |
 
-A [source build](#build-and-test) creates `dist/pear-of-eyes-<target>.vsix` for the host platform. The 0.1.0 pre-release packages use the filename `pear-of-eyes-0.1.0-<target>.vsix`. All four packages have been checked for the correct native executables. The installed extension has also been tested in VS Code and VSCodium on Apple Silicon.
+A [source build](#build-and-test) creates `dist/pear-of-eyes-<target>.vsix` for the host platform. The 0.1.1 pre-release packages use the filename `pear-of-eyes-0.1.1-<target>.vsix`. All four packages have been checked for the correct native executables. The installed extension has also been tested in VS Code and VSCodium on Apple Silicon.
 
 In the editor, choose **Extensions → … → Install from VSIX** and select your package. From a terminal, use `code --install-extension /path/to/package.vsix` or `codium --install-extension /path/to/package.vsix`. Open a trusted local Git workspace. The extension bundles the Rust engine and launcher and uses Git and sqlite3 from your PATH. Agent actions use your installed, authenticated `codex` or `claude` CLI.
 

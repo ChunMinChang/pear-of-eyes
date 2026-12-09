@@ -2,7 +2,7 @@
   "name": "pear-of-eyes",
   "displayName": "Pear of Eyes – Local Code Review with AI",
   "description": "Review local code changes with Codex or Claude Code, discuss the diff line by line, and guide the next edit from your editor.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MPL-2.0",
   "publisher": "pear-of-eyes",
   "repository": {
