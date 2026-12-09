@@ -8,7 +8,7 @@
 !out/
 !out/*.js
 !resources/
-!resources/review.svg
-!resources/marketplace-icon.png
-!bin/pear-review-engine
-!bin/pear-review
+!resources/pear-of-eyes-sidebar.svg
+!resources/pear-of-eyes.png
+!bin/pear-of-eyes-engine
+!bin/pear-of-eyes

@@ -1,6 +1,6 @@
-# Pear Review architecture
+# Pear of Eyes architecture
 
-**The Rust engine can run independently of VS Code.** A terminal program, another editor, or a desktop app can invoke the same executable for Git snapshots, agent runs, persistence, and host operations. The extension also owns part of the review workflow. For example, adding a comment means the TypeScript client constructs a thread and calls `save` with the updated review. A second client can use the engine today, but would need that workflow logic to behave like Pear Review’s sidebar.
+**The Rust engine can run independently of VS Code.** A terminal program, another editor, or a desktop app can invoke the same executable for Git snapshots, agent runs, persistence, and host operations. The extension also owns part of the review workflow. For example, adding a comment means the TypeScript client constructs a thread and calls `save` with the updated review. A second client can use the engine today, but would need that workflow logic to behave like Pear of Eyes’s sidebar.
 
 ## Components and ownership
 
@@ -9,7 +9,7 @@ flowchart TB
     Human["Reviewer"] --> UI["VS Code or VSCodium<br/>Diff editors, comments, review sidebar"]
     UI --> Workflow["TypeScript review workflow<br/>Threads, anchors, prompts, publish selection"]
     Workflow --> Client["TypeScript RPC client"]
-    Client -->|One request per process| Engine["pear-review-engine<br/>Rust RPC dispatcher"]
+    Client -->|One request per process| Engine["pear-of-eyes-engine<br/>Rust RPC dispatcher"]
     Engine --> Store["Review storage"]
     Engine --> Git["Git operations"]
     Engine --> Agent["Agent execution"]
@@ -35,7 +35,7 @@ flowchart TB
 
 ### Launching from a live agent
 
-The `pear-review review` executable accepts the reviewed source, draft comments, proposed edits, and an optional agent session ID. It creates a private temporary directory containing the request, then opens the repository and a small marker file with the chosen editor CLI. The trusted extension checks the handoff directory and workspace, builds the snapshot through the existing review workflow, and uses the engine’s `draft` method to validate anchors and prepare suggestion patches. After validating all drafts it saves one review, opens it, and acknowledges the ID to the waiting launcher. Patch text and conversation excerpts travel in the private request file. [Launcher](engine/src/launcher.rs) · [Editor handoff](extension/launcher.ts) · [Draft preparation](engine/src/draft.rs)
+The `pear-of-eyes review` executable accepts the reviewed source, draft comments, proposed edits, and an optional agent session ID. It creates a private temporary directory containing the request, then opens the repository and a small marker file with the chosen editor CLI. The trusted extension checks the handoff directory and workspace, builds the snapshot through the existing review workflow, and uses the engine’s `draft` method to validate anchors and prepare suggestion patches. After validating all drafts it saves one review, opens it, and acknowledges the ID to the waiting launcher. Patch text and conversation excerpts travel in the private request file. [Launcher](engine/src/launcher.rs) · [Editor handoff](extension/launcher.ts) · [Draft preparation](engine/src/draft.rs)
 
 ### A review driven from the original terminal
 
@@ -45,7 +45,7 @@ Terminal-driven reviews add a read path for the original agent and an update pat
 sequenceDiagram
     actor Human as Reviewer
     participant Agent as Original terminal agent
-    participant CLI as pear-review
+    participant CLI as pear-of-eyes
     participant UI as Editor extension
     participant DB as Profile SQLite
     Agent->>CLI: review --terminal with patch and drafts
@@ -66,14 +66,14 @@ sequenceDiagram
 
 ### Calling the engine from another client
 
-Pass a storage directory as the executable’s first argument. Write one JSON request to stdin and close the stream. The engine writes one JSON response to stdout and exits. The request carries both `jsonrpc: "2.0"` and Pear Review’s own `version: 1`. Check the response for `error` even when the process exits successfully.
+Pass a storage directory as the executable’s first argument. Write one JSON request to stdin and close the stream. The engine writes one JSON response to stdout and exits. The request carries both `jsonrpc: "2.0"` and Pear of Eyes’s own `version: 1`. Check the response for `error` even when the process exits successfully.
 
 Try this from the project root after packaging. It lists reviews in a fresh storage directory, independently of your editor profile.
 
 ```sh
-pear_review_store=$(mktemp -d)
+pear_of_eyes_store=$(mktemp -d)
 printf '%s\n' '{"jsonrpc":"2.0","version":1,"id":"demo","method":"reviews","params":{}}' |
-  ./bin/pear-review-engine "$pear_review_store"
+  ./bin/pear-of-eyes-engine "$pear_of_eyes_store"
 ```
 
 The first response contains `"id":"demo"` and `"result":[]`. Reuse that directory across calls to retain review records and receipts. Git snapshots and suggestion branches live in the reviewed repository. The caller supplies host tokens when needed and decides when to authorize agent edits or remote publication. A browser UI would need a local process capable of launching the executable.
@@ -95,13 +95,13 @@ For a Differential import, the Rust host adapter reads the active diff and discu
 
 The engine signals a Phabricator authentication challenge with JSON-RPC error `-32001` and a GitHub challenge with `-32002`. A 404 from the GitHub PR lookup carries the reason `pullRequestNotFound`. The client offers one replacement token because the PR can be private or the URL can be wrong. Public GitHub imports can read anonymously. GitHub writes require a token before the first remote change. The editor prompts for a token for the requested HTTPS origin and retries the same operation. Successful retries store the token in editor secret storage. A publication retry reuses its operation ID and receipts for writes the host already accepted. The terminal launcher waits for the editor to finish sign-in. [RPC client](extension/rpc.ts) · [Terminal launcher](engine/src/launcher.rs)
 
-A snapshot pins its base and head under `refs/pear-review/snapshots/`. That gives a thread a stable target even after the checkout changes. On refresh the client keeps the range when file content is identical, or moves it when the selected text has a unique match. An ambiguous match leaves the thread on its earlier snapshot for manual re-anchoring. [Snapshot implementation](engine/src/git.rs) · [Refresh and re-anchoring](extension/reviews.ts)
+A snapshot pins its base and head under `refs/pear-of-eyes/snapshots/`. That gives a thread a stable target even after the checkout changes. On refresh the client keeps the range when file content is identical, or moves it when the selected text has a unique match. An ambiguous match leaves the thread on its earlier snapshot for manual re-anchoring. [Snapshot implementation](engine/src/git.rs) · [Refresh and re-anchoring](extension/reviews.ts)
 
 ### Editing and deleting saved comments
 
 For review-level threads, the virtual Markdown document exposes the overview message body. A wording suggestion records the source message ID, selected text and character offsets alongside a private feedback message. Saving checks the current overview text before appending the request. Both terminal feedback and managed review rounds can deliver it to an agent. Attaching a unified diff uses the engine’s patch validation and stores a suggestion against the reviewed head. [Review views](extension/reviews.ts) · [Editor commands](extension/extension.ts)
 
-Inline threads attach to a `pear-review:` diff. Review-level threads open a `pear-review-discussion:` document identified by the review and thread IDs. Both use the editor’s native comment widget. The extension exposes edit and delete actions for human comments, private feedback and proposed drafts. Submitting a comment in an implementation round, selecting it in a pending publication, or publishing it locks the message. [Comment commands](extension/extension.ts) · [Widget and eligibility checks](extension/reviews.ts)
+Inline threads attach to a `pear-of-eyes:` diff. Review-level threads open a `pear-of-eyes-discussion:` document identified by the review and thread IDs. Both use the editor’s native comment widget. The extension exposes edit and delete actions for human comments, private feedback and proposed drafts. Submitting a comment in an implementation round, selecting it in a pending publication, or publishing it locks the message. [Comment commands](extension/extension.ts) · [Widget and eligibility checks](extension/reviews.ts)
 
 ```mermaid
 sequenceDiagram
@@ -126,7 +126,7 @@ sequenceDiagram
     end
 ```
 
-Canceling an edit discards the widget’s changes. Saving revised private feedback clears its addressed flag and reopens the thread, so the same message ID appears as pending in `pear-review feedback`. Deleting the last message preserves the thread if a suggestion refers to it, including a suggestion shared across threads. [Comment updates](extension/reviews.ts) · [Versioned save](engine/src/store.rs) · [Terminal feedback](engine/src/terminal.rs)
+Canceling an edit discards the widget’s changes. Saving revised private feedback clears its addressed flag and reopens the thread, so the same message ID appears as pending in `pear-of-eyes feedback`. Deleting the last message preserves the thread if a suggestion refers to it, including a suggestion shared across threads. [Comment updates](extension/reviews.ts) · [Versioned save](engine/src/store.rs) · [Terminal feedback](engine/src/terminal.rs)
 
 ## From an inline reply to a refreshed diff
 
@@ -163,9 +163,9 @@ The extension supplies the thread history, reviewed revision, selected lines, an
 | Agent | Invocation and response |
 | --- | --- |
 | Codex | Runs `codex exec --json` with a read-only sandbox for questions or workspace-write for edits. Reads the prompt from stdin, extracts the thread ID and completed agent messages, and uses `resume` for subsequent turns. |
-| Claude Code | Runs `claude -p --output-format json`. Questions enable read and search tools. Edits also enable the edit and write tools. Pear Review reads `result` and `session_id` and passes `--resume` to continue a session. |
+| Claude Code | Runs `claude -p --output-format json`. Questions enable read and search tools. Edits also enable the edit and write tools. Pear of Eyes reads `result` and `session_id` and passes `--resume` to continue a session. |
 
-Pear Review stores the active provider, its returned session ID, and its worktree key on the review. Managed turns for different threads reuse that session and recreate the same working directory. On first use of an older review, Pear Review can adopt an existing thread session and retain its directory. The thread transcripts stay in the review record. **Edit current checkout** runs the CLI in the reviewer’s checkout after confirmation. Handoff copies the prompt and focuses an interactive terminal where the reviewer can submit it.
+Pear of Eyes stores the active provider, its returned session ID, and its worktree key on the review. Managed turns for different threads reuse that session and recreate the same working directory. On first use of an older review, Pear of Eyes can adopt an existing thread session and retain its directory. The thread transcripts stay in the review record. **Edit current checkout** runs the CLI in the reviewer’s checkout after confirmation. Handoff copies the prompt and focuses an interactive terminal where the reviewer can submit it.
 
 ### From draft comments to one implementation round
 
@@ -192,7 +192,7 @@ The extension filters private feedback out of the selection and previews the ove
 ```mermaid
 sequenceDiagram
     actor Human as Reviewer
-    participant UI as Pear Review extension
+    participant UI as Pear of Eyes extension
     participant E as Rust engine
     participant GH as GitHub
     Human->>UI: Confirm Save draft after preview
@@ -211,7 +211,7 @@ sequenceDiagram
     Human->>GH: Inspect and submit when ready
 ```
 
-The engine checks the review is still pending before each mutation and records confirmed writes. Resuming a transfer uses those receipts. Returning to local drafts after a partial save reconstructs the comment IDs already uploaded. On a later update, Pear Review checks for browser edits before replacing or removing its comments. [Draft synchronization](engine/src/host/github_draft.rs) · [Transfer recovery](extension/publish.ts)
+The engine checks the review is still pending before each mutation and records confirmed writes. Resuming a transfer uses those receipts. Returning to local drafts after a partial save reconstructs the comment IDs already uploaded. On a later update, Pear of Eyes checks for browser edits before replacing or removing its comments. [Draft synchronization](engine/src/host/github_draft.rs) · [Transfer recovery](extension/publish.ts)
 
 ### Publishing directly to a host
 

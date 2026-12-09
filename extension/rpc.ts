@@ -10,11 +10,11 @@ class HostAuthRequired extends Error {
 }
 
 export function hostTokenKey(url: string) {
-  return "pear-review:" + new URL(url).origin;
+  return "pear-of-eyes:" + new URL(url).origin;
 }
 
 export function backend(ctx: v.ExtensionContext, showInputBox = v.window.showInputBox): Call {
-  const binary = join(ctx.extensionPath, "bin", "pear-review-engine");
+  const binary = join(ctx.extensionPath, "bin", "pear-of-eyes-engine");
   const request: Call = <T>(method: string, params: object) =>
     new Promise<T>((resolve, reject) => {
       const id = randomUUID();

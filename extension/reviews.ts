@@ -62,7 +62,7 @@ function canEdit(review: Review, message: Message) {
     !message.round && !message.sent && !review.pending?.selected.includes(message.id);
 }
 function discussionUri(review: Review, thread: Thread) {
-  return v.Uri.from({ scheme: "pear-review-discussion", authority: review.id, path: "/Discussion.md", query: thread.id });
+  return v.Uri.from({ scheme: "pear-of-eyes-discussion", authority: review.id, path: "/Discussion.md", query: thread.id });
 }
 function overviewMessage(thread?: Thread) {
   return thread?.messages.find(m => m.kind === "draft") ?? thread?.messages.find(m => m.kind !== "feedback");
@@ -70,7 +70,7 @@ function overviewMessage(thread?: Thread) {
 export function threadComments(review: Review, thread: Thread): v.Comment[] {
   const feedback: ReviewComment[] = thread.messages.map((m) => ({
     reviewId: review.id, threadId: thread.id, messageId: m.id, originalBody: m.body,
-    contextValue: canEdit(review, m) ? "pearReviewEditable" : undefined,
+    contextValue: canEdit(review, m) ? "pearOfEyesEditable" : undefined,
     author: { name: m.author },
     body: m.body,
     label: m.kind === "feedback" ? (m.addressed ? "Addressed · private feedback" : "Private feedback")
@@ -84,7 +84,7 @@ export function threadComments(review: Review, thread: Thread): v.Comment[] {
       author: { name: "Suggested change" },
       body: new v.MarkdownString().appendCodeblock(s.patch, "diff"),
       mode: v.CommentMode.Preview,
-      contextValue: "pearReviewSuggestion",
+      contextValue: "pearOfEyesSuggestion",
       reviewId: review.id,
       suggestionId: s.id,
     }));
@@ -99,10 +99,10 @@ export class Reviews
   private discussionChanges = new v.EventEmitter<v.Uri>();
   readonly onDidChangeDiscussion = this.discussionChanges.event;
   readonly controller = v.comments.createCommentController(
-    "pear-review",
-    "Pear Review",
+    "pear-of-eyes",
+    "Pear of Eyes",
   );
-  private terminalController = v.comments.createCommentController("pear-review-terminal", "Pear Review Drafts");
+  private terminalController = v.comments.createCommentController("pear-of-eyes-terminal", "Pear of Eyes Drafts");
   private widgets = new Map<string, Widget>();
   constructor(
     readonly ctx: v.ExtensionContext,
@@ -112,7 +112,7 @@ export class Reviews
     for (const controller of [this.controller, this.terminalController]) controller.commentingRangeProvider = {
       provideCommentingRanges: (doc) => {
         if (
-          doc.uri.scheme !== "pear-review" ||
+          doc.uri.scheme !== "pear-of-eyes" ||
           !this.all.some((r) => r.id === doc.uri.authority && !!r.terminal === (controller === this.terminalController))
         )
           return undefined;
@@ -135,7 +135,7 @@ export class Reviews
     const saved = await this.rpc<Review>("save", { review: r });
     if (newThread) {
       const { id, widget } = newThread;
-      widget.pearReviewId = id;
+      widget.pearOfEyesId = id;
       widget.collapsibleState = v.CommentThreadCollapsibleState.Expanded;
       this.widgets.set(saved.id + "/" + id, widget);
     }
@@ -145,7 +145,7 @@ export class Reviews
   }
   uri(r: Review, a: Anchor) {
     return v.Uri.from({
-      scheme: "pear-review",
+      scheme: "pear-of-eyes",
       authority: r.id,
       path: "/" + filepath(a),
       query: JSON.stringify({
@@ -157,7 +157,7 @@ export class Reviews
     });
   }
   async provideTextDocumentContent(uri: v.Uri) {
-    if (uri.scheme === "pear-review-discussion") {
+    if (uri.scheme === "pear-of-eyes-discussion") {
       const review = this.all.find(r => r.id === uri.authority);
       const thread = review?.threads.find(t => t.id === uri.query);
       return overviewMessage(thread)?.body ?? thread?.location ?? review?.title ?? "";
@@ -225,7 +225,7 @@ export class Reviews
   }
   async suggestOverview(replacement?: string) {
     const editor = v.window.activeTextEditor;
-    if (!editor || editor.document.uri.scheme !== "pear-review-discussion" || editor.selection.isEmpty)
+    if (!editor || editor.document.uri.scheme !== "pear-of-eyes-discussion" || editor.selection.isEmpty)
       throw Error("Select the overview wording to revise in Discussion.md.");
     const { document, selection } = editor;
     const text = document.getText();
@@ -268,20 +268,20 @@ export class Reviews
             c.mode === v.CommentMode.Editing && "messageId" in c).map(c => [c.messageId, c]));
           w.comments = threadComments(r, t).map(c => {
             const prior = "messageId" in c ? editing.get(String(c.messageId)) : undefined;
-            return prior && c.contextValue === "pearReviewEditable" ? prior : c;
+            return prior && c.contextValue === "pearOfEyesEditable" ? prior : c;
           });
         } else {
           const controller = r.terminal ? this.terminalController : this.controller;
           w = controller.createCommentThread(uri, range, threadComments(r, t));
           w.collapsibleState = v.CommentThreadCollapsibleState.Collapsed;
-          w.pearReviewId = t.id;
+          w.pearOfEyesId = t.id;
         }
         w.label = t.resolved
           ? "Resolved"
           : !a || current(r, a)
             ? "Review thread"
             : "Earlier snapshot";
-        w.contextValue = "pearReviewThread";
+        w.contextValue = "pearOfEyesThread";
         w.state = t.resolved
           ? v.CommentThreadState.Resolved
           : v.CommentThreadState.Unresolved;
@@ -289,7 +289,7 @@ export class Reviews
       }
     previous.forEach(w => w.dispose());
     for (const doc of v.workspace.textDocuments)
-      if (doc.uri.scheme === "pear-review-discussion") this.discussionChanges.fire(doc.uri);
+      if (doc.uri.scheme === "pear-of-eyes-discussion") this.discussionChanges.fire(doc.uri);
     this.events.fire(undefined);
   }
   getParent(n: Node): Node | undefined {
@@ -322,7 +322,7 @@ export class Reviews
       const provider = n.review.provider;
       const session = provider && n.review.sessions?.[provider];
       if (session) item.tooltip = `${n.review.title}\nReview agent: ${provider}\nSession: ${session}`;
-      if (n.review.terminal) item.tooltip = `${n.review.title}\nRead private feedback in the original terminal with pear-review feedback ${n.review.id}`;
+      if (n.review.terminal) item.tooltip = `${n.review.title}\nRead private feedback in the original terminal with pear-of-eyes feedback ${n.review.id}`;
     }
     item.description = n.description;
     item.iconPath = new v.ThemeIcon(n.icon);
@@ -340,7 +340,7 @@ export class Reviews
               ? "hostedReview"
               : "review";
     if (leaf)
-      item.command = { command: "pear-review.open", title: "Open", arguments: [n] };
+      item.command = { command: "pear-of-eyes.open", title: "Open", arguments: [n] };
     return item;
   }
   getChildren(n?: Node): Node[] {
@@ -607,11 +607,11 @@ export class Reviews
     r.snap = snap;
   }
 }
-export type Widget = v.CommentThread & { pearReviewId?: string };
+export type Widget = v.CommentThread & { pearOfEyesId?: string };
 const previews = new Map<string, string>();
 export function registerPreviews(ctx: v.ExtensionContext) {
   ctx.subscriptions.push(
-    v.workspace.registerTextDocumentContentProvider("pear-review-preview", {
+    v.workspace.registerTextDocumentContentProvider("pear-of-eyes-preview", {
       provideTextDocumentContent(uri) {
         return previews.get(uri.toString()) ?? "";
       },
@@ -627,7 +627,7 @@ export async function showText(
 ) {
   const ext = { diff: "patch", markdown: "md", json: "json" }[language];
   const uri = v.Uri.from({
-    scheme: "pear-review-preview",
+    scheme: "pear-of-eyes-preview",
     authority: randomUUID(),
     path: "/Review." + ext,
   });

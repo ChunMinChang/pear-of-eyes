@@ -28,12 +28,12 @@ interface Answer {
   replies?: Record<string, string>;
 }
 export function managerFor(r: Review, thread?: Thread, provider?: Provider) {
-  return reviewAgent(r, v.workspace.getConfiguration("pear-review").get<Provider>("defaultAgent", "codex"), thread, provider);
+  return reviewAgent(r, v.workspace.getConfiguration("pear-of-eyes").get<Provider>("defaultAgent", "codex"), thread, provider);
 }
 export async function runAgent(app: Reviews, r: Review, t: Thread | undefined,
   manager: ReturnType<typeof reviewAgent>, mode: string, prompt: string, roundThreads?: string[]) {
   const { provider, session, worktree } = manager;
-  const config = v.workspace.getConfiguration("pear-review");
+  const config = v.workspace.getConfiguration("pear-of-eyes");
   const result = await app.rpc<Answer>("agent", {
     repo: r.snap.repo, base: t?.anchor?.base ?? r.snap.base, head: t?.anchor?.head ?? r.snap.head,
     sourceHead: (mode === "reply" || mode === "round") && r.source.mode !== "working" ? (r.sourceSnapshot ?? r.snap).head : undefined,

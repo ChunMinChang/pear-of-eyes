@@ -1,4 +1,4 @@
-# Pear Review project status
+# Pear of Eyes project status
 
 ## Overview suggestions and GitHub drafts
 
@@ -12,7 +12,7 @@
 | Review local working-tree changes, staged changes, revision pairs, and imported patches | [Engine integration tests](tests/engine.test.mjs) exercise snapshots, patch application, conflicts, and saved state. |
 | Comment on diffs, follow moved or outdated anchors, and preview and commit suggestions | [Editor smoke test](tests/editor.cjs) exercises the installed Apple Silicon VSIX in VS Code and VSCodium. |
 | Launch from a live agent with existing feedback and suggested changes | The [installed-extension test](tests/editor.cjs) runs the bundled launcher, checks both stdin and structured drafts, and verifies the opened review and its saved suggestions. |
-| Keep implementation in the original agent terminal and polish proposed review comments in Pear Review | The [editor tests](tests/editor.cjs) exercise private feedback, in-place draft and patch revisions, and stale updates. The [packaged-editor harness](scripts/editor-test.mjs) reads feedback after exit and relaunches the same review. |
+| Keep implementation in the original agent terminal and polish proposed review comments in Pear of Eyes | The [editor tests](tests/editor.cjs) exercise private feedback, in-place draft and patch revisions, and stale updates. The [packaged-editor harness](scripts/editor-test.mjs) reads feedback after exit and relaunches the same review. |
 | Ask Codex or Claude Code, resume a session, or hand off a prompt manually | [CLI integration tests](tests/engine.test.mjs) exercise both providers with fixture executables. The editor smoke test requests a fixture-agent fix. |
 | Implement related saved comments in one round with a review-wide agent session | The [editor test](tests/editor.cjs) exercises multi-file selection, retry, a combined patch and a follow-up from another thread. [Engine tests](tests/engine.test.mjs) check legacy session adoption and Claude subagent tool configuration. |
 | Import GitHub and Git-backed Differential reviews, publish feedback, and create companion reviews | [Host tests](engine/src/host_tests.rs) cover publication, stale revisions, retries, and companion creation with fixtures and a local bare Git repository. Live imports were verified with a public GitHub PR and [Mozilla D338350](https://phabricator.services.mozilla.com/D338350). The packaged terminal launcher opened and refreshed the Mozilla diff using an existing moz-phab login. [Editor sign-in tests](tests/host-auth.cjs) cover token entry, cancellation, reuse, and publication retry. |
@@ -22,7 +22,7 @@ Authenticated agent runs and remote writes to either host remain verification wo
 ## Talk to the agent in the review thread
 
 - [x] **Send replies directly to the agent.** Submitting a comment from the thread’s **Reply** box sends it to the review’s agent with the relevant diff and conversation history. The agent answers in the same thread. Follow-up replies continue that conversation in one step, without clicking **Ask Agent**, choosing the provider again, or retyping the question.
-- [x] **Update the open review diff from the conversation.** When the reviewer and agent agree on a concrete edit, or the reviewer directly asks the agent to implement one, the agent makes the edit locally. Pear Review automatically refreshes the diff the reviewer is looking at and keeps the conversation available there. The reviewer can see the result without opening **Suggestions**, applying a patch, or refreshing manually. For hosted reviews, publishing remains a separate reviewer action.
+- [x] **Update the open review diff from the conversation.** When the reviewer and agent agree on a concrete edit, or the reviewer directly asks the agent to implement one, the agent makes the edit locally. Pear of Eyes automatically refreshes the diff the reviewer is looking at and keeps the conversation available there. The reviewer can see the result without opening **Suggestions**, applying a patch, or refreshing manually. For hosted reviews, publishing remains a separate reviewer action.
 
 ### Acceptance checks
 

@@ -215,7 +215,7 @@ pub(super) fn save(h: &Host, p: &Value, dir: &Path, key: &str) -> R<Value> {
     let empty = Map::new();
     let old = previous["comments"].as_object().unwrap_or(&empty);
     let actual = h.pages(&format!("{path}/{id}/comments"))?;
-    // Only touch comments Pear Review put in this review. Browser-authored threads
+    // Only touch comments Pear of Eyes put in this review. Browser-authored threads
     // remain independent. Check remote edits before making any changes.
     for (local, saved) in old {
         let current = actual.iter().find(|c| c["node_id"] == saved["id"]);

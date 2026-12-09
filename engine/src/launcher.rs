@@ -14,13 +14,13 @@ use std::{
 };
 
 const HELP: &str = "\
-pear-review review [--repo DIR] [--editor code|codium|PATH] [--title TITLE]
+pear-of-eyes review [--repo DIR] [--editor code|codium|PATH] [--title TITLE]
               [--patch FILE|- | --staged | --head REV] [--base REV]
               [--comment TEXT | --comment-file FILE|-] [--suggestion FILE|-]
               [--drafts FILE|-] [--session codex:ID|claude:ID]
               [--terminal] [--url HOSTED_REVIEW_URL]
-pear-review feedback REVIEW_ID
-pear-review update REVIEW_ID [--working | --patch FILE|- | --staged | --head REV]
+pear-of-eyes feedback REVIEW_ID
+pear-of-eyes update REVIEW_ID [--working | --patch FILE|- | --staged | --head REV]
               [--base REV] [--drafts FILE|-] [--addressed MESSAGE_ID ...]
               [--if-version N] [--editor code|codium|PATH]
 
@@ -59,7 +59,7 @@ struct Delivery(PathBuf);
 impl Drop for Delivery {
     fn drop(&mut self) {
         for file in [
-            "open.pear-review",
+            "open.pear-of-eyes",
             "request.json",
             "reply.json",
             "reply.tmp",
@@ -90,7 +90,7 @@ fn launch() -> Result<()> {
         terminal::validate_id(&id)?;
         if feedback {
             if args.next().is_some() {
-                return Err("Usage: pear-review feedback REVIEW_ID".into());
+                return Err("Usage: pear-of-eyes feedback REVIEW_ID".into());
             }
             return terminal::feedback(&id);
         }
@@ -110,7 +110,7 @@ fn launch() -> Result<()> {
             "--addressed" if update => {
                 let id = args.next().ok_or("Missing value for --addressed")?;
                 terminal::validate_id(&id)
-                    .map_err(|_| "Expected a feedback message ID from pear-review feedback")?;
+                    .map_err(|_| "Expected a feedback message ID from pear-of-eyes feedback")?;
                 addressed.push(id);
                 continue;
             }
@@ -125,7 +125,7 @@ fn launch() -> Result<()> {
                 .ok_or_else(|| format!("Missing value for {key}"))?,
             _ => {
                 return Err(format!(
-                    "Unknown option {key}. Run pear-review review --help."
+                    "Unknown option {key}. Run pear-of-eyes review --help."
                 ))
             }
         };
@@ -243,7 +243,7 @@ fn launch() -> Result<()> {
     let id = String::from_utf8_lossy(&uuid.stdout)
         .trim()
         .to_ascii_lowercase();
-    let path = temp.join(format!("pear-review-launch-{id}"));
+    let path = temp.join(format!("pear-of-eyes-launch-{id}"));
     fs::DirBuilder::new()
         .mode(0o700)
         .create(&path)
@@ -259,11 +259,11 @@ fn launch() -> Result<()> {
         "terminal":terminal,"update":review_id,"addressed":addressed,"expectedVersion":expected,
         "inheritPatchBase":update && get("--patch").is_some() && get("--base").is_none(),
         "drafts":drafts,"sessions":session})).unwrap())?;
-    write("open.pear-review", b"Opening your local review...\n")?;
+    write("open.pear-of-eyes", b"Opening your local review...\n")?;
     let editor = get("--editor")
         .map(str::to_owned)
         .or_else(|| handle.as_ref()?.get("editor")?.as_str().map(str::to_owned))
-        .or_else(|| env::var("PEAR_REVIEW_EDITOR").ok());
+        .or_else(|| env::var("PEAR_OF_EYES_EDITOR").ok());
     let editors: Vec<&str> = editor
         .as_deref()
         .map_or_else(|| vec!["codium", "code"], |e| vec![e]);
@@ -271,7 +271,7 @@ fn launch() -> Result<()> {
     for name in editors {
         let status = Command::new(name)
             .arg(&repo)
-            .arg(delivery.0.join("open.pear-review"))
+            .arg(delivery.0.join("open.pear-of-eyes"))
             .stdin(process::Stdio::null())
             .stdout(process::Stdio::null())
             .status();
@@ -301,7 +301,7 @@ fn launch() -> Result<()> {
                 }
                 if terminal {
                     let storage = result["storage"].as_str().ok_or(
-                        "Upgrade the Pear Review extension in this editor to use terminal reviews",
+                        "Upgrade the Pear of Eyes extension in this editor to use terminal reviews",
                     )?;
                     let command = Path::new(opened);
                     let absolute;
@@ -313,7 +313,7 @@ fn launch() -> Result<()> {
                     };
                     terminal::remember(target, &repo, editor, storage)?;
                     if !update {
-                        eprintln!("Read saved feedback with pear-review feedback {target}. After editing, run pear-review update {target} to show the next revision.");
+                        eprintln!("Read saved feedback with pear-of-eyes feedback {target}. After editing, run pear-of-eyes update {target} to show the next revision.");
                     }
                 }
                 println!("{target}");
@@ -324,20 +324,20 @@ fn launch() -> Result<()> {
         }
         let timeout = Duration::from_secs(120);
         if start.elapsed() > timeout
-            && !fs::metadata(delivery.0.join("open.pear-review"))
+            && !fs::metadata(delivery.0.join("open.pear-of-eyes"))
                 .and_then(|m| m.modified())
                 .ok()
                 .and_then(|t| t.elapsed().ok())
                 .is_some_and(|idle| idle < timeout)
         {
-            return Err("Editor did not acknowledge the review. Check that Pear Review is installed and the repository is trusted in that editor.".into());
+            return Err("Editor did not acknowledge the review. Check that Pear of Eyes is installed and the repository is trusted in that editor.".into());
         }
         thread::sleep(Duration::from_millis(100));
     }
 }
 fn main() {
     if let Err(e) = launch() {
-        eprintln!("pear-review: {e}");
+        eprintln!("pear-of-eyes: {e}");
         process::exit(1)
     }
 }

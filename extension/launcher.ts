@@ -38,7 +38,7 @@ function validate(req: LaunchRequest) {
     !Array.isArray(req.drafts) ||
     (req.title != null && typeof req.title !== "string")
   )
-    throw Error("Invalid Pear Review launch request");
+    throw Error("Invalid Pear of Eyes launch request");
   const s = req.source;
   if (req.update != null && (!req.terminal || typeof req.update !== "string" || !req.update)) throw Error("Invalid terminal review ID");
   if (req.addressed && (!Array.isArray(req.addressed) || req.addressed.some(id => typeof id !== "string"))) throw Error("Invalid feedback IDs");
@@ -216,7 +216,7 @@ export function registerLauncher(
     try {
       await ready;
       if (!v.workspace.isTrusted)
-        throw Error("Pear Review requires a trusted workspace");
+        throw Error("Pear of Eyes requires a trusted workspace");
       const req: LaunchRequest = JSON.parse(
         await readFile(join(dir, "request.json"), "utf8"),
       );
@@ -280,7 +280,7 @@ export function registerLauncher(
         review = app.review(id);
       }
       const root = app.getChildren().find((n) => n.review.id === target)!;
-      await v.commands.executeCommand("workbench.view.extension.pear-review");
+      await v.commands.executeCommand("workbench.view.extension.pear-of-eyes");
       await tree.reveal(root, { select: true, expand: true });
       const latest = (t: Thread) => !!t.anchor && current(review!, t.anchor);
       const thread = !req.update ? review.threads.find(t => t.anchor) || review.threads[0] :
@@ -297,7 +297,7 @@ export function registerLauncher(
         result = { error: e.message };
       } else {
         const error = e instanceof Error ? e.message : String(e);
-        void v.window.showErrorMessage("Pear Review: " + error);
+        void v.window.showErrorMessage("Pear of Eyes: " + error);
         result = { error };
       }
     } finally {
@@ -306,7 +306,7 @@ export function registerLauncher(
     const markerTabs = v.window.tabGroups.all.flatMap(g => g.tabs).filter(tab =>
       tab.input instanceof v.TabInputText && tab.input.uri.toString() === uri.toString());
     if (markerTabs.length)
-      await Promise.resolve(v.window.tabGroups.close(markerTabs, true)).catch(e => console.error("Pear Review marker:", e));
+      await Promise.resolve(v.window.tabGroups.close(markerTabs, true)).catch(e => console.error("Pear of Eyes marker:", e));
     await writeFile(join(dir, "reply.tmp"), JSON.stringify(result), {
       flag: "wx",
       mode: 0o600,
@@ -315,17 +315,17 @@ export function registerLauncher(
   }
   function opened(doc: v.TextDocument) {
     const uri = doc.uri;
-    if (uri.scheme !== "file" || basename(uri.fsPath) !== "open.pear-review")
+    if (uri.scheme !== "file" || basename(uri.fsPath) !== "open.pear-of-eyes")
       return;
     const match =
-      /^pear-review-launch-([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/.exec(
+      /^pear-of-eyes-launch-([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/.exec(
         basename(dirname(uri.fsPath)),
       );
     if (!match || seen.has(match[1])) return;
     seen.add(match[1]);
     tail = tail
       .then(() => consume(uri, match[1]))
-      .catch((e) => console.error("Pear Review launch:", e));
+      .catch((e) => console.error("Pear of Eyes launch:", e));
   }
   ctx.subscriptions.push(v.workspace.onDidOpenTextDocument(opened));
   v.workspace.textDocuments.forEach(opened);

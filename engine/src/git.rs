@@ -39,7 +39,7 @@ pub fn pin(repo: &Path, commit: &str) -> R<()> {
         repo,
         &[
             "update-ref",
-            &format!("refs/pear-review/snapshots/{commit}"),
+            &format!("refs/pear-of-eyes/snapshots/{commit}"),
             commit,
         ],
     )?;
@@ -58,13 +58,13 @@ fn tree_commit(repo: &Path, tree: &str, parent: Option<&str>) -> R<String> {
         .env("GIT_COMMITTER_DATE", "2000-01-01T00:00:00Z");
     cmd.args([
         "-c",
-        "user.name=Pear Review",
+        "user.name=Pear of Eyes",
         "-c",
-        "user.email=pear-review@localhost",
+        "user.email=pear-of-eyes@localhost",
         "commit-tree",
         tree,
         "-m",
-        "Pear Review snapshot",
+        "Pear of Eyes snapshot",
     ]);
     if let Some(id) = parent {
         cmd.args(["-p", id]);
@@ -269,7 +269,7 @@ pub fn call(m: &str, p: &Value, dir: &Path) -> R<Value> {
             let patch = diff(repo, &base, &head)?;
             let mut value = json!({"patch":patch,"head":head});
             if m == "commit" {
-                let branch = format!("pear-review/suggestion-{}", unique());
+                let branch = format!("pear-of-eyes/suggestion-{}", unique());
                 line(repo, &["branch", &branch, &head])?;
                 value["branch"] = json!(branch)
             }

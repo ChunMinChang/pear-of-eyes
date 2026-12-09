@@ -4,16 +4,16 @@ const fs = require("node:fs");
 const { join } = require("node:path");
 const { execFileSync } = require("node:child_process");
 exports.run = async () => {
-  const ext = v.extensions.getExtension("pear-review.pear-review");
+  const ext = v.extensions.getExtension("pear-of-eyes.pear-of-eyes");
   assert.ok(ext, "packaged extension is discoverable");
   const api = await ext.activate();
   await api.ready;
   const repo = v.workspace.workspaceFolders[0].uri.fsPath;
   const global = join(
-    process.env.PEAR_REVIEW_TEST_PROFILE,
+    process.env.PEAR_OF_EYES_TEST_PROFILE,
     "User",
     "globalStorage",
-    "pear-review.pear-review",
+    "pear-of-eyes.pear-of-eyes",
   );
   const db = join(global, "reviews.sqlite3");
   function latest() {
@@ -26,10 +26,10 @@ exports.run = async () => {
     );
   }
   const command = (c, ...args) =>
-    v.commands.executeCommand("pear-review." + c, ...args);
+    v.commands.executeCommand("pear-of-eyes." + c, ...args);
   const delay = (ms) => new Promise((r) => setTimeout(r, ms));
-  if (process.env.PEAR_REVIEW_TEST_REOPEN) {
-    const id = process.env.PEAR_REVIEW_TEST_REOPEN;
+  if (process.env.PEAR_OF_EYES_TEST_REOPEN) {
+    const id = process.env.PEAR_OF_EYES_TEST_REOPEN;
     for (let i = 0; i < 150; i++) {
       const tab = v.window.tabGroups.activeTabGroup.activeTab;
       if (tab?.input instanceof v.TabInputTextDiff && tab.input.modified.authority === id) {
@@ -40,15 +40,15 @@ exports.run = async () => {
         assert.equal(JSON.parse(doc.uri.query).head, r.snap.head);
         assert.ok(r.snap.files.some(f => f.new === "retry.js"));
         assert.ok(r.threads.some(t => t.messages.some(m => m.kind === "feedback" && m.addressed)));
-        if (!fs.existsSync(process.env.PEAR_REVIEW_TEST_ACK)) { await delay(100); continue; }
-        fs.writeFileSync(join(process.env.PEAR_REVIEW_TEST_PROFILE, "reopened"), id);
+        if (!fs.existsSync(process.env.PEAR_OF_EYES_TEST_ACK)) { await delay(100); continue; }
+        fs.writeFileSync(join(process.env.PEAR_OF_EYES_TEST_PROFILE, "reopened"), id);
         return;
       }
       await delay(100);
     }
     assert.fail("Cold launch did not display the updated terminal review");
   }
-  await v.commands.executeCommand("workbench.view.extension.pear-review");
+  await v.commands.executeCommand("workbench.view.extension.pear-of-eyes");
   const started = command("local");
   await delay(500);
   await v.commands.executeCommand(
@@ -62,11 +62,11 @@ exports.run = async () => {
   await delay(250);
   const doc = v.workspace.textDocuments.find(
     (d) =>
-      d.uri.scheme === "pear-review" && JSON.parse(d.uri.query).side === "RIGHT",
+      d.uri.scheme === "pear-of-eyes" && JSON.parse(d.uri.query).side === "RIGHT",
   );
   assert.ok(doc, "right side of native diff opened");
   assert.match(doc.getText(), /second/);
-  const comments = v.comments.createCommentController("pear-review-smoke", "Test gutter threads");
+  const comments = v.comments.createCommentController("pear-of-eyes-smoke", "Test gutter threads");
   function gutterThread(uri, line) {
     const widget = comments.createCommentThread(uri, new v.Range(line, 0, line, 0), []);
     widget.collapsibleState = v.CommentThreadCollapsibleState.Expanded;
@@ -101,14 +101,14 @@ exports.run = async () => {
   assert.match(review.suggestions[0].patch, /\+suggestion/);
   const s = review.suggestions[0];
   await command("open", { review, suggestion: s });
-  assert.equal(v.window.activeTextEditor.document.uri.scheme, "pear-review-preview");
+  assert.equal(v.window.activeTextEditor.document.uri.scheme, "pear-of-eyes-preview");
   const commit = command("suggestion", { review, suggestion: s });
   await delay(600);
   await v.commands.executeCommand("quickInput.last");
   await accept();
   await commit;
   review = latest();
-  assert.match(review.suggestions[0].branch, /^pear-review\/suggestion-/);
+  assert.match(review.suggestions[0].branch, /^pear-of-eyes\/suggestion-/);
   assert.equal(
     fs.readFileSync(join(repo, "sample.txt"), "utf8"),
     "first\nsecond\n",
@@ -130,7 +130,7 @@ exports.run = async () => {
   const launch = require("node:util").promisify(
     require("node:child_process").execFile,
   );
-  const drafts = join(process.env.PEAR_REVIEW_TEST_PROFILE, "drafts.json");
+  const drafts = join(process.env.PEAR_OF_EYES_TEST_PROFILE, "drafts.json");
   const requested = "Use the shared default, as discussed.";
   fs.writeFileSync(
     drafts,
@@ -151,11 +151,11 @@ exports.run = async () => {
   );
   const original = fs.readFileSync(join(repo, "sample.txt"), "utf8");
   const { stdout } = await launch(
-    join(ext.extensionPath, "bin", "pear-review"),
+    join(ext.extensionPath, "bin", "pear-of-eyes"),
     [
       "review",
       "--editor",
-      process.env.PEAR_REVIEW_TEST_EDITOR,
+      process.env.PEAR_OF_EYES_TEST_EDITOR,
       "--repo",
       repo,
       "--title",
@@ -188,12 +188,12 @@ exports.run = async () => {
   assert.equal(rendered[1].suggestionId, review.suggestions[0].id);
 
   // A source patch on stdin plus an existing suggestion and copied feedback.
-  const feedbackFile = join(process.env.PEAR_REVIEW_TEST_PROFILE, "feedback.txt");
+  const feedbackFile = join(process.env.PEAR_OF_EYES_TEST_PROFILE, "feedback.txt");
   fs.writeFileSync(
     feedbackFile,
     "Keep the original intent.\nUse a clearer name.",
   );
-  const suggestionFile = join(process.env.PEAR_REVIEW_TEST_PROFILE, "fix.diff");
+  const suggestionFile = join(process.env.PEAR_OF_EYES_TEST_PROFILE, "fix.diff");
   fs.writeFileSync(
     suggestionFile,
     "--- a/sample.txt\n+++ b/sample.txt\n@@ -1,2 +1,2 @@\n first\n-reviewed\n+suggested\n",
@@ -201,12 +201,12 @@ exports.run = async () => {
   const args = [
     "review",
     "--editor",
-    process.env.PEAR_REVIEW_TEST_EDITOR,
+    process.env.PEAR_OF_EYES_TEST_EDITOR,
     "--repo",
     repo,
   ];
   const second = launch(
-    join(ext.extensionPath, "bin", "pear-review"),
+    join(ext.extensionPath, "bin", "pear-of-eyes"),
     [
       ...args,
       "--patch",
@@ -240,7 +240,7 @@ exports.run = async () => {
   );
   await assert.rejects(
     launch(
-      join(ext.extensionPath, "bin", "pear-review"),
+      join(ext.extensionPath, "bin", "pear-of-eyes"),
       [...args, "--drafts", drafts],
       { timeout: 45000 },
     ),
@@ -258,7 +258,7 @@ exports.run = async () => {
   fs.writeFileSync(retryPath, initial);
   fs.writeFileSync(drafts, JSON.stringify([{ path: "retry.js", line: 2, body: "Review the retry limit." }]));
   async function startRetry(extra = []) {
-    await launch(join(ext.extensionPath, "bin", "pear-review"),
+    await launch(join(ext.extensionPath, "bin", "pear-of-eyes"),
       [...args, "--drafts", drafts, "--session", "codex:test-session", ...extra], { timeout: 45000 });
     return latest();
   }
@@ -273,7 +273,7 @@ exports.run = async () => {
   async function reply(r, text) {
     const doc = await activeDiff(r);
     const t = r.threads[0];
-    await command("reply", { text, thread: { uri: doc.uri, pearReviewId: t.id } });
+    await command("reply", { text, thread: { uri: doc.uri, pearOfEyesId: t.id } });
     return latest();
   }
   review = await startRetry();
@@ -292,7 +292,7 @@ exports.run = async () => {
 
   // Review the original implementation again as a patch, in a checkout
   // whose actual contents differ. The direct request must only advance the review.
-  const retryPatch = join(process.env.PEAR_REVIEW_TEST_PROFILE, "retry.patch");
+  const retryPatch = join(process.env.PEAR_OF_EYES_TEST_PROFILE, "retry.patch");
   fs.writeFileSync(retryPatch, "--- a/retry.js\n+++ b/retry.js\n@@ -1 +1,4 @@\n-export function retryLimit() { return 1; }\n" +
     initial.trimEnd().split("\n").map(line => "+" + line + "\n").join(""));
   fs.writeFileSync(retryPath, "// independent working copy\n");
@@ -316,9 +316,9 @@ exports.run = async () => {
   // saved review and local agent, even when the original host is unreachable.
   imported.id = require("node:crypto").randomUUID();
   imported.version = 0;
-  imported.source = { mode: "hosted", url: "https://127.0.0.1:1/pear-review/test/pull/1" };
+  imported.source = { mode: "hosted", url: "https://127.0.0.1:1/pear-of-eyes/test/pull/1" };
   imported.info = { kind: "github", key: sourceHead, base: imported.snap.base, title: "Hosted fixture" };
-  const stored = JSON.parse(execFileSync(join(ext.extensionPath, "bin", "pear-review-engine"), [global], {
+  const stored = JSON.parse(execFileSync(join(ext.extensionPath, "bin", "pear-of-eyes-engine"), [global], {
     encoding: "utf8",
     input: JSON.stringify({ jsonrpc: "2.0", version: 1, id: 1, method: "save", params: { review: imported } }),
   }));
@@ -335,7 +335,7 @@ exports.run = async () => {
   assert.equal(review.pending, undefined);
   assert.equal(fs.readFileSync(retryPath, "utf8"), "// independent working copy\n");
   console.log("Discussion, accepted edit and direct implementation passed in the native diff.");
-  await launch(join(ext.extensionPath, "bin", "pear-review"),
+  await launch(join(ext.extensionPath, "bin", "pear-of-eyes"),
     [...args, "--session", "codex:round-seed", "--title", "Related edits"], { timeout: 45000 });
   review = latest();
   for (const path of ["retry.js", "sample.txt"]) {
@@ -348,10 +348,10 @@ exports.run = async () => {
   }
   const lastThread = review.threads.at(-1);
   const sample = await activeDiff(review);
-  await command("comment", { thread: { uri: sample.uri, pearReviewId: lastThread.id }, text: "Keep this private draft" });
+  await command("comment", { thread: { uri: sample.uri, pearOfEyesId: lastThread.id }, text: "Keep this private draft" });
   review = latest();
   const initialHead = review.snap.head;
-  const log = join(process.env.PEAR_REVIEW_TEST_PROFILE, "round-calls.txt");
+  const log = join(process.env.PEAR_OF_EYES_TEST_PROFILE, "round-calls.txt");
   assert.ok(!fs.existsSync(log), "saving drafts does not call the agent");
   async function submitRound() {
     const running = command("round", { review });
@@ -386,7 +386,7 @@ exports.run = async () => {
   assert.equal(review.sessions.codex, "round-manager");
   await command("reload");
   await command("open", { review, thread: review.threads[1] });
-  await command("reply", { thread: { uri: (await activeDiff(review)).uri, pearReviewId: lastThread.id }, text: "Did the other file change too?" });
+  await command("reply", { thread: { uri: (await activeDiff(review)).uri, pearOfEyesId: lastThread.id }, text: "Did the other file change too?" });
   assert.equal(latest().threads[1].messages.at(-1).body, "Both files changed in that round.");
   const nextRound = command("round", { review: latest() });
   await accept();
@@ -400,8 +400,8 @@ exports.run = async () => {
   assert.equal(completed.suggestions.length, 1);
   console.log("Multi-file review round, retry and shared session passed.");
 
-  const profile = process.env.PEAR_REVIEW_TEST_PROFILE;
-  const binary = join(ext.extensionPath, "bin", "pear-review");
+  const profile = process.env.PEAR_OF_EYES_TEST_PROFILE;
+  const binary = join(ext.extensionPath, "bin", "pear-of-eyes");
   const terminal = (...argv) => launch(binary, argv, {
     timeout: 45000, env: { ...process.env, XDG_STATE_HOME: join(profile, "state") },
   });
@@ -410,7 +410,7 @@ exports.run = async () => {
   assert.equal(review.id, generalId);
   assert.ok(!review.threads[0].anchor);
   await command("open", { review, thread: review.threads[0] });
-  assert.equal(v.window.activeTextEditor.document.uri.scheme, "pear-review-discussion");
+  assert.equal(v.window.activeTextEditor.document.uri.scheme, "pear-of-eyes-discussion");
   const general = threadComments(review, review.threads[0])[0];
   const overviewEditor = v.window.activeTextEditor;
   const overview = overviewEditor.document;
@@ -503,10 +503,10 @@ exports.run = async () => {
   const t = review.threads[0];
   assert.equal(t.messages[0].kind, "draft");
   const right = (await activeDiff(review)).uri;
-  await command("comment", { thread: { uri: right, pearReviewId: t.id }, text: "Explain the backoff in cli.mjs." });
+  await command("comment", { thread: { uri: right, pearOfEyesId: t.id }, text: "Explain the backoff in cli.mjs." });
   review = latest();
   const originalComment = threadComments(review, review.threads[0])[1];
-  assert.equal(originalComment.contextValue, "pearReviewEditable");
+  assert.equal(originalComment.contextValue, "pearOfEyesEditable");
   await command("open", { review, thread: review.threads[0] });
   await command("editComment", originalComment);
   await command("cancelCommentEdit", originalComment);
@@ -519,7 +519,7 @@ exports.run = async () => {
   await v.commands.executeCommand("editor.action.submitComment");
   for (let i = 0; i < 20 && latest().version === review.version; i++) await delay(100);
   assert.equal(latest().threads[0].messages[1].body, correction);
-  await command("comment", { thread: { uri: right, pearReviewId: t.id }, text: "s/cli.mjs/shipping-policy.mjs" });
+  await command("comment", { thread: { uri: right, pearOfEyesId: t.id }, text: "s/cli.mjs/shipping-policy.mjs" });
   review = latest();
   const duplicate = threadComments(review, review.threads[0])[2];
   const cancelled = command("deleteComment", duplicate);
@@ -589,5 +589,5 @@ exports.run = async () => {
   comments.dispose();
   console.log("Terminal feedback, draft revision and same-window refresh passed.");
   await require("./host-auth.cjs")(ext, repo);
-  console.log("Pear Review editor smoke passed:", v.version, ext.extensionPath);
+  console.log("Pear of Eyes editor smoke passed:", v.version, ext.extensionPath);
 };

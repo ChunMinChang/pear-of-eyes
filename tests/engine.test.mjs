@@ -11,10 +11,10 @@ import {
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createRequire } from "node:module";
-const binary = resolve("target/debug/pear-review-engine");
+const binary = resolve("target/debug/pear-of-eyes-engine");
 const { locate, replacement, reviewAgent } = createRequire(import.meta.url)("../out/model");
 function setup(t) {
-  const root = mkdtempSync(join(tmpdir(), "pear-review-test-")),
+  const root = mkdtempSync(join(tmpdir(), "pear-of-eyes-test-")),
     repo = join(root, "repo"),
     storage = join(root, "storage");
   t.after(() => rmSync(root, { recursive: true, force: true }));
@@ -48,7 +48,7 @@ function setup(t) {
   return { root, repo, git, env, call };
 }
 test("launcher help tells users where to enter GitHub and Phabricator tokens", () => {
-  const launcher = resolve("target/debug/pear-review");
+  const launcher = resolve("target/debug/pear-of-eyes");
   for (const args of [["--help"], ["review", "--help"]]) {
     const help = execFileSync(launcher, args, { encoding: "utf8" });
     const tokenGuidance = help.split("\n").filter(line => /token/i.test(line)).join(" ");
@@ -130,10 +130,10 @@ test("terminal feedback reads only the requested review and reports pending huma
     ],
   } });
   call("save", { review: { id: "another-review", version: 0 } });
-  const handles = join(root, "pear-review", "reviews");
+  const handles = join(root, "pear-of-eyes", "reviews");
   mkdirSync(handles, { recursive: true });
   writeFileSync(join(handles, id), JSON.stringify({ repo, editor: "unused-editor", storage: join(root, "storage") }));
-  const report = JSON.parse(execFileSync(resolve("target/debug/pear-review"), ["feedback", id], {
+  const report = JSON.parse(execFileSync(resolve("target/debug/pear-of-eyes"), ["feedback", id], {
     cwd: root, env: { ...process.env, XDG_STATE_HOME: root }, encoding: "utf8",
   }));
   assert.deepEqual(report.pending, ["pending"]);

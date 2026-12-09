@@ -5,7 +5,7 @@ const require = createRequire(import.meta.url);
 const target = process.platform + "-" + process.arch;
 mkdirSync("bin", { recursive: true });
 mkdirSync("dist", { recursive: true });
-for (const name of ["pear-review", "pear-review-engine"]) {
+for (const name of ["pear-of-eyes", "pear-of-eyes-engine"]) {
   copyFileSync("target/release/" + name, "bin/" + name);
   chmodSync("bin/" + name, 0o755);
 }
@@ -20,7 +20,7 @@ execFileSync(
     "--target",
     target,
     "-o",
-    "dist/pear-review-" + target + ".vsix",
+    "dist/pear-of-eyes-" + target + ".vsix",
   ],
   { stdio: "inherit" },
 );

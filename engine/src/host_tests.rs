@@ -286,7 +286,7 @@ fn companion_reviews_publish_only_the_committed_patch() {
                 assert!(body["head"]
                     .as_str()
                     .unwrap()
-                    .starts_with("tester:pear-review/suggestion-"));
+                    .starts_with("tester:pear-of-eyes/suggestion-"));
                 writes.set(writes.get() + 1);
                 return Ok(json!({"number":2}));
             }

@@ -13,9 +13,9 @@ async function checkPrompt(extension, repo, url) {
   const { backend } = require(join(extension.extensionPath, "out", "rpc.js"));
   const { Reviews } = require(join(extension.extensionPath, "out", "reviews.js"));
   const { deliver } = require(join(extension.extensionPath, "out", "publish.js"));
-  const profile = fs.mkdtempSync(join(process.env.PEAR_REVIEW_TEST_PROFILE, "host-auth-"));
+  const profile = fs.mkdtempSync(join(process.env.PEAR_OF_EYES_TEST_PROFILE, "host-auth-"));
   fs.mkdirSync(join(profile, "bin"));
-  const engine = join(profile, "bin", "pear-review-engine");
+  const engine = join(profile, "bin", "pear-of-eyes-engine");
   fs.copyFileSync(join(__dirname, "fixtures", "host-auth-engine.cjs"), engine);
   fs.chmodSync(engine, 0o755);
   const saved = new Map();
@@ -26,7 +26,7 @@ async function checkPrompt(extension, repo, url) {
   };
   const { origin } = new URL(url);
   const github = origin === "https://github.com";
-  const key = "pear-review:" + origin;
+  const key = "pear-of-eyes:" + origin;
   const answers = [undefined, "test-invalid", "test-valid"];
   const rpc = backend(ctx, async options => {
     assert.equal(options.password, true);
@@ -130,12 +130,12 @@ async function checkPrompt(extension, repo, url) {
     return originalHost.call(this, target, checkout);
   };
   try {
-    const binary = join(extension.extensionPath, "bin", "pear-review");
-    const args = ["review", "--terminal", "--url", url, "--repo", repo, "--editor", process.env.PEAR_REVIEW_TEST_EDITOR];
+    const binary = join(extension.extensionPath, "bin", "pear-of-eyes");
+    const args = ["review", "--terminal", "--url", url, "--repo", repo, "--editor", process.env.PEAR_OF_EYES_TEST_EDITOR];
     const provider = github ? "GitHub" : "Phabricator";
     await assert.rejects(execFile(binary, args, { timeout: 30000 }), error => {
       assert.equal(error.code, 1);
-      assert.equal(error.stderr.trim(), `pear-review: ${provider} sign-in cancelled in the editor.`);
+      assert.equal(error.stderr.trim(), `pear-of-eyes: ${provider} sign-in cancelled in the editor.`);
       return true;
     });
   } finally {

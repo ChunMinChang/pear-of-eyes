@@ -15,7 +15,7 @@ const exe = codium
   : await downloadAndUnzipVSCode("1.96.4");
 const cli = codium ? "codium" : resolveCliPathFromVSCodeExecutablePath(exe);
 // macOS limits the length of the editor's IPC socket under the test profile.
-const tmp = realpathSync(mkdtempSync(join(tmpdir(), "pear-")));
+const tmp = realpathSync(mkdtempSync(join(tmpdir(), "poe-")));
 const repo = join(tmp, "repo"),
   profile = join(tmp, "profile"),
   extensions = join(tmp, "extensions"),
@@ -36,13 +36,13 @@ writeFileSync(
     "workbench.quickOpen.closeOnFocusLost": false,
     "security.workspace.trust.enabled": false,
     "extensions.autoUpdate": false,
-    "pear-review.codexExecutable": agent,
+    "pear-of-eyes.codexExecutable": agent,
   }),
 );
 writeFileSync(
   join(harness, "package.json"),
   JSON.stringify({
-    name: "pear-review-smoke",
+    name: "pear-of-eyes-smoke",
     version: "0.0.1",
     publisher: "tests",
     engines: { vscode: "^1.96.0" },
@@ -81,7 +81,7 @@ execFileSync(
   [
     ...args,
     "--install-extension",
-    resolve("dist/pear-review-darwin-arm64.vsix"),
+    resolve("dist/pear-of-eyes-darwin-arm64.vsix"),
   ],
   { stdio: "inherit" },
 );
@@ -90,8 +90,8 @@ const testOptions = {
   extensionDevelopmentPath: harness,
   extensionTestsPath: resolve("tests/editor.cjs"),
   extensionTestsEnv: {
-    PEAR_REVIEW_TEST_PROFILE: profile,
-    PEAR_REVIEW_TEST_EDITOR: launcherEditor,
+    PEAR_OF_EYES_TEST_PROFILE: profile,
+    PEAR_OF_EYES_TEST_EDITOR: launcherEditor,
   },
   launchArgs: [
     "--user-data-dir=" + profile,
@@ -112,12 +112,12 @@ const binary = readFileSync(join(profile, "terminal-cli"), "utf8");
 const offline = JSON.parse(execFileSync(binary, ["feedback", id], { env, encoding: "utf8" }));
 assert.equal(offline.pending.length, 1);
 const runner = createRequire(import.meta.url).resolve("@vscode/test-electron");
-const coldOptions = { ...testOptions, extensionTestsEnv: { ...testOptions.extensionTestsEnv, PEAR_REVIEW_TEST_REOPEN: id } };
+const coldOptions = { ...testOptions, extensionTestsEnv: { ...testOptions.extensionTestsEnv, PEAR_OF_EYES_TEST_REOPEN: id } };
 writeFileSync(launcherEditor, `#!${process.execPath}
 const { runTests } = require(${JSON.stringify(runner)});
 const options = ${JSON.stringify(coldOptions)};
 options.launchArgs.push(...process.argv.slice(2));
-options.extensionTestsEnv.PEAR_REVIEW_TEST_ACK = require('node:path').resolve(process.argv.at(-1), '..', 'reply.json');
+options.extensionTestsEnv.PEAR_OF_EYES_TEST_ACK = require('node:path').resolve(process.argv.at(-1), '..', 'reply.json');
 runTests(options).catch(error => { console.error(error); process.exitCode = 1; });
 `);
 writeFileSync(join(repo, "retry.js"), "export function retryLimit() { return 7; }\n");

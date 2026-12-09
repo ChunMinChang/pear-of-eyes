@@ -1,4 +1,4 @@
-# Working on Pear Review
+# Working on Pear of Eyes
 
 - Keep Git, SQLite, agent execution, and code-host operations in `engine/src/` (Rust). The VS Code and VSCodium client in `extension/` (TypeScript) owns review commands, threads, and publication selection. See [ARCHITECTURE.md](ARCHITECTURE.md).
 - Preserve version checks when saving reviews. Terminal feedback stays private, and the reviewer chooses what to publish.

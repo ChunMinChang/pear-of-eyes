@@ -74,7 +74,7 @@ impl<'a> Host<'a> {
             #[cfg(test)]
             fixture: None,
             http: Client::builder()
-                .user_agent(concat!("PearReview/", env!("CARGO_PKG_VERSION")))
+                .user_agent(concat!("PearOfEyes/", env!("CARGO_PKG_VERSION")))
                 .timeout(std::time::Duration::from_secs(90))
                 .redirect(reqwest::redirect::Policy::none())
                 .build()
@@ -485,8 +485,8 @@ fn handle(h: &Host, m: &str, p: &Value, dir: &Path) -> R<Value> {
     } else {
         let repo = Path::new(field(p, "repo")?);
         let branch = field(p, "branch")?;
-        if !branch.starts_with("pear-review/suggestion-") {
-            return Err("Choose a committed Pear Review suggestion".into());
+        if !branch.starts_with("pear-of-eyes/suggestion-") {
+            return Err("Choose a committed Pear of Eyes suggestion".into());
         }
         let sha = commit_ref(repo, &format!("refs/heads/{branch}"))?;
         let reviewed_head = commit_ref(repo, field(p, "head")?)?;

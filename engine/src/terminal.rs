@@ -14,7 +14,7 @@ pub fn validate_id(id: &str) -> Result<()> {
     {
         Ok(())
     } else {
-        Err("Expected the review ID printed by pear-review review --terminal".into())
+        Err("Expected the review ID printed by pear-of-eyes review --terminal".into())
     }
 }
 
@@ -23,8 +23,8 @@ fn registry() -> Result<PathBuf> {
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
         .or_else(|| env::var_os("HOME").map(|home| PathBuf::from(home).join(".local/state")))
-        .ok_or("Cannot locate Pear Review's local state directory")?;
-    Ok(state.join("pear-review/reviews"))
+        .ok_or("Cannot locate Pear of Eyes's local state directory")?;
+    Ok(state.join("pear-of-eyes/reviews"))
 }
 
 pub fn remember(id: &str, repo: &Path, editor: &str, storage: &str) -> Result<()> {
@@ -97,7 +97,7 @@ pub fn feedback(id: &str) -> Result<()> {
         threads.push(json!({"threadId":t["id"],"resolved":t["resolved"],"anchor":anchor,"location":t["location"],"messages":t["messages"]}));
     }
     let report = json!({"reviewId":id,"version":r["version"],"title":r["title"],"repository":h["repo"],
-        "afterEditing":format!("Run pear-review update {id} to refresh or reopen this review. Pass --addressed for each handled feedback ID. Use --working for checkout edits, --patch FILE for revised patch content, or --drafts FILE for revised proposals."),
+        "afterEditing":format!("Run pear-of-eyes update {id} to refresh or reopen this review. Pass --addressed for each handled feedback ID. Use --working for checkout edits, --patch FILE for revised patch content, or --drafts FILE for revised proposals."),
         "base":r["snap"]["base"],"head":r["snap"]["head"],"files":r["snap"]["files"],"source":r["source"]["mode"],
         "pending":pending,"threads":threads,"suggestions":r["suggestions"]});
     println!(

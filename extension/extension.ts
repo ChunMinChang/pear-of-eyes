@@ -23,16 +23,16 @@ import { companion, finish } from "./publish";
 export function activate(ctx: v.ExtensionContext) {
   registerPreviews(ctx);
   const app = new Reviews(ctx, backend(ctx));
-  const tree = v.window.createTreeView("pear-review.reviews", {
+  const tree = v.window.createTreeView("pear-of-eyes.reviews", {
     treeDataProvider: app,
     showCollapseAll: true,
   });
   ctx.subscriptions.push(
     tree,
-    v.workspace.registerTextDocumentContentProvider("pear-review", app),
+    v.workspace.registerTextDocumentContentProvider("pear-of-eyes", app),
   );
   const ready = app.load();
-  ctx.subscriptions.push(v.workspace.registerTextDocumentContentProvider("pear-review-discussion", {
+  ctx.subscriptions.push(v.workspace.registerTextDocumentContentProvider("pear-of-eyes-discussion", {
     onDidChange: app.onDidChangeDiscussion,
     async provideTextDocumentContent(uri) {
       await ready;
@@ -43,18 +43,18 @@ export function activate(ctx: v.ExtensionContext) {
   let busy = false;
   function register(name: string, fn: (...args: any[]) => Promise<unknown>) {
     ctx.subscriptions.push(
-      v.commands.registerCommand("pear-review." + name, async (...args) => {
+      v.commands.registerCommand("pear-of-eyes." + name, async (...args) => {
         try {
           await ready;
           if (!v.workspace.isTrusted)
-            throw Error("Trust this workspace to run Pear Review");
+            throw Error("Trust this workspace to run Pear of Eyes");
           if (busy) throw Error("Another review action is running");
           busy = true;
           try {
             return await v.window.withProgress(
               {
                 location: v.ProgressLocation.Window,
-                title: "Pear Review · " + name,
+                title: "Pear of Eyes · " + name,
               },
               () => fn(...args),
             );
@@ -129,7 +129,7 @@ export function activate(ctx: v.ExtensionContext) {
       [
         "Use workspace checkout",
         "Choose another checkout",
-        "Clone into Pear Review storage",
+        "Clone into Pear of Eyes storage",
       ],
       { title: "Open hosted review" },
     );
@@ -160,10 +160,10 @@ export function activate(ctx: v.ExtensionContext) {
   });
   register("launcherPath", async () => {
     await v.env.clipboard.writeText(
-      v.Uri.joinPath(ctx.extensionUri, "bin", "pear-review").fsPath,
+      v.Uri.joinPath(ctx.extensionUri, "bin", "pear-of-eyes").fsPath,
     );
     void v.window.showInformationMessage(
-      "Copied the installed Pear Review launcher path",
+      "Copied the installed Pear of Eyes launcher path",
     );
   });
   register("reload", () => app.load());
@@ -172,11 +172,11 @@ export function activate(ctx: v.ExtensionContext) {
   register("finish", (n: Node) => finish(app, app.review(n.review.id)));
   register("copyFeedback", async (node: Node) => {
     const r = app.review(node.review.id);
-    if (r.terminal) await v.env.clipboard.writeText("pear-review feedback " + r.id);
+    if (r.terminal) await v.env.clipboard.writeText("pear-of-eyes feedback " + r.id);
   });
   register("round", async (node?: Node) => {
     const uri = v.window.activeTextEditor?.document.uri;
-    const id = node?.review.id ?? (uri?.scheme === "pear-review" ? uri.authority : undefined);
+    const id = node?.review.id ?? (uri?.scheme === "pear-of-eyes" ? uri.authority : undefined);
     const review = id ? app.review(id) : (await v.window.showQuickPick(
       app.all.map(review => ({ label: review.title, description: review.snap.repo, review })),
       { title: "Choose a review for this round" },
@@ -188,7 +188,7 @@ export function activate(ctx: v.ExtensionContext) {
     const r = app.review(
       "uri" in target ? target.uri.authority : target.review.id,
     );
-    const id = "uri" in target ? target.pearReviewId : target.thread?.id;
+    const id = "uri" in target ? target.pearOfEyesId : target.thread?.id;
     const t = r.threads.find((t) => t.id === id);
     if (!t) throw Error("Open a saved thread");
     return [r, t];
@@ -210,7 +210,7 @@ export function activate(ctx: v.ExtensionContext) {
     const w = reply.thread as Widget,
       r = app.review(w.uri.authority);
     if (r.terminal) send = false;
-    let t = r.threads.find((t) => t.id === w.pearReviewId);
+    let t = r.threads.find((t) => t.id === w.pearOfEyesId);
     if (!t) {
       if (!w.range) throw Error("Select a line range");
       t = {
@@ -228,7 +228,7 @@ export function activate(ctx: v.ExtensionContext) {
       body: reply.text,
       kind: r.terminal ? "feedback" : send ? "prompt" : "human",
     });
-    const saved = await app.save(r, w.pearReviewId ? undefined : { id: t.id, widget: w });
+    const saved = await app.save(r, w.pearOfEyesId ? undefined : { id: t.id, widget: w });
     if (send) {
       const thread = saved.threads.find(item => item.id === t.id)!;
       await converse(app, saved, thread);
@@ -238,7 +238,7 @@ export function activate(ctx: v.ExtensionContext) {
   register("suggestOverview", (wording?: unknown) => app.suggestOverview(typeof wording === "string" ? wording : undefined));
   register("attachOverviewPatch", async (file?: v.Uri) => {
     const uri = v.window.activeTextEditor?.document.uri;
-    if (uri?.scheme !== "pear-review-discussion") throw Error("Open an overview discussion.");
+    if (uri?.scheme !== "pear-of-eyes-discussion") throw Error("Open an overview discussion.");
     const r = app.review(uri.authority), t = r.threads.find(t => t.id === uri.query);
     if (!t || t.anchor) throw Error("Reopen the overview discussion.");
     if (await importThreadPatch(r, t, file?.scheme === "file" ? file : undefined)) await app.save(r);
@@ -271,7 +271,7 @@ export function activate(ctx: v.ExtensionContext) {
     const [r, t] = find(target),
       ed = v.window.activeTextEditor;
     if (
-      ed?.document.uri.scheme !== "pear-review" ||
+      ed?.document.uri.scheme !== "pear-of-eyes" ||
       ed.document.uri.authority !== r.id
     )
       throw Error("Select replacement lines in the current review diff");

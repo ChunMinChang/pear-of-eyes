@@ -1,11 +1,11 @@
 [package]
-name = "pear-review-engine"
+name = "pear-of-eyes-engine"
 version = "0.1.0"
 edition = "2021"
 license = "MPL-2.0"
 
 [[bin]]
-name = "pear-review-engine"
+name = "pear-of-eyes-engine"
 path = "engine/src/main.rs"
 
 [dependencies]
@@ -14,5 +14,5 @@ sha2 = "0.10"
 reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
 
 [[bin]]
-name = "pear-review"
+name = "pear-of-eyes"
 path = "engine/src/launcher.rs"

@@ -41,7 +41,7 @@ pub fn call(p: &Value, dir: &Path) -> R<Value> {
     }
     let executable = p["executable"].as_str().filter(|s| !s.is_empty());
     if executable.is_some_and(|s| !Path::new(s).is_absolute()) {
-        return Err("Configure an absolute agent executable path in Pear Review settings".into());
+        return Err("Configure an absolute agent executable path in Pear of Eyes settings".into());
     }
     let mut cmd = Command::new(executable.unwrap_or(provider));
     cmd.current_dir(cwd);
@@ -103,7 +103,7 @@ pub fn call(p: &Value, dir: &Path) -> R<Value> {
             "If the reviewer directly requests an implementation or accepts a concrete edit ",
             "proposed earlier in this thread, make that edit in this worktree and leave it uncommitted. ",
             "Return a JSON object as your final answer. Set action to discuss or edit, and message ",
-            "to your reply to the reviewer. Pear Review only collects changes for an edit."
+            "to your reply to the reviewer. Pear of Eyes only collects changes for an edit."
         ));
     } else if mode == "round" {
         prompt.push_str(concat!(
